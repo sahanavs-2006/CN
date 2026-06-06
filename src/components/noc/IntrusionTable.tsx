@@ -24,6 +24,7 @@ export function IntrusionTable({ intrusions }: { intrusions: Intrusion[] }) {
               <th className="px-2 py-1 text-left">Attack</th>
               <th className="px-2 py-1 text-left">Severity</th>
               <th className="px-2 py-1 text-left">Source IP</th>
+              <th className="px-2 py-1 text-left">Port</th>
               <th className="px-2 py-1 text-left">Origin</th>
               <th className="px-2 py-1 text-left">Time</th>
               <th className="px-2 py-1 text-left">Status</th>
@@ -32,7 +33,7 @@ export function IntrusionTable({ intrusions }: { intrusions: Intrusion[] }) {
           <tbody className="font-mono">
             {intrusions.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-2 py-6 text-center text-muted-foreground">
+                <td colSpan={7} className="px-2 py-6 text-center text-muted-foreground">
                   <ShieldAlert className="mx-auto mb-1 h-4 w-4" />
                   No intrusions detected
                 </td>
@@ -47,6 +48,10 @@ export function IntrusionTable({ intrusions }: { intrusions: Intrusion[] }) {
                   </span>
                 </td>
                 <td className="px-2 py-1.5 text-neon">{i.sourceIp}</td>
+                <td className="px-2 py-1.5">
+                  <span className="text-foreground">{i.port}</span>
+                  <span className="ml-1 text-[10px] text-muted-foreground">{i.protocol}</span>
+                </td>
                 <td className="px-2 py-1.5">
                   <span className="text-foreground">{i.countryCode}</span>
                   <span className="ml-1 text-muted-foreground">{i.country}</span>
