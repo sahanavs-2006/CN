@@ -108,8 +108,8 @@ export function TrafficAnalytics({
           <div className="h-full flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={PROTOCOLS} dataKey="value" innerRadius={42} outerRadius={70} stroke="none">
-                  {PROTOCOLS.map((p) => (
+                <Pie data={protocols} dataKey="value" innerRadius={42} outerRadius={70} stroke="none" isAnimationActive={false}>
+                  {protocols.map((p) => (
                     <Cell key={p.name} fill={p.color} />
                   ))}
                 </Pie>
@@ -125,13 +125,13 @@ export function TrafficAnalytics({
             </ResponsiveContainer>
           </div>
           <ul className="flex-1 space-y-1 text-xs">
-            {PROTOCOLS.map((p) => (
+            {protocols.map((p) => (
               <li key={p.name} className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-sm" style={{ background: p.color }} />
                   {p.name}
                 </span>
-                <span className="font-mono text-muted-foreground">{p.value}%</span>
+                <span className="font-mono text-muted-foreground">{p.value.toFixed(1)}%</span>
               </li>
             ))}
           </ul>
