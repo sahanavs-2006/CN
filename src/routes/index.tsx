@@ -6,6 +6,7 @@ import { AttackControls } from "@/components/noc/AttackControls";
 import { IntrusionTable } from "@/components/noc/IntrusionTable";
 import { MetricsGrid } from "@/components/noc/MetricsGrid";
 import { NetworkTopology } from "@/components/noc/NetworkTopology";
+import { ReplayControls } from "@/components/noc/ReplayControls";
 import { SystemHealth } from "@/components/noc/SystemHealth";
 import { ThreatMap } from "@/components/noc/ThreatMap";
 import { TrafficAnalytics } from "@/components/noc/TrafficAnalytics";
@@ -25,23 +26,40 @@ export const Route = createFileRoute("/")({
 
 function NOCDashboard() {
   const sim = useNetworkSimulator();
-
-  // approximate intensity for topology coloring
   const intensity = Math.min(1, (sim.metrics.cpu - 18) / 75);
 
   return (
     <div className="min-h-screen px-4 pb-8 pt-4 md:px-6">
-      <Header demoMode={sim.demoMode} />
+      <Header demoMode={sim.demoMode} replayMode={sim.replayMode} />
 
       <main className="mt-4 space-y-3">
         <MetricsGrid metrics={sim.metrics} />
 
-        <AttackControls
-          onAttack={(a) => sim.triggerAttack(a)}
-          onReset={sim.reset}
-          onDemo={sim.launchDemo}
-          demoMode={sim.demoMode}
-        />
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <AttackControls
+            onAttack={(a) => sim.triggerAttack(a)}
+            onReset={sim.reset}
+            onDemo={sim.launchDemo}
+            demoMode={sim.demoMode}
+          />
+          <ReplayControls
+            recording={sim.recording}
+            recordedFrames={sim.recordedFrames}
+            replayMode={sim.replayMode}
+            replayPlaying={sim.replayPlaying}
+            replayIndex={sim.replayIndex}
+            replaySpeed={sim.replaySpeed}
+            onStartRecord={sim.startRecording}
+            onStopRecord={sim.stopRecording}
+            onClear={sim.clearRecording}
+            onEnterReplay={sim.enterReplay}
+            onExitReplay={sim.exitReplay}
+            onSeek={sim.seekReplay}
+            onStep={sim.stepReplay}
+            onTogglePlay={() => sim.setReplayPlaying(!sim.replayPlaying)}
+            onSetSpeed={sim.setReplaySpeed}
+          />
+        </div>
 
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-8">
@@ -70,7 +88,12 @@ function NOCDashboard() {
 
         <section className="grid grid-cols-1 gap-3 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <TrafficAnalytics history={sim.history} intrusions={sim.intrusions} />
+            <TrafficAnalytics
+              history={sim.history}
+              intrusions={sim.intrusions}
+              protocols={sim.protocols}
+              ports={sim.ports}
+            />
           </div>
           <div className="lg:col-span-5">
             <div className="h-[560px]">
@@ -87,7 +110,12 @@ function NOCDashboard() {
   );
 }
 
-function Header({ demoMode }: { demoMode: boolean }) {
+function Header({ demoMode, replayMode }: { demoMode: boolean; replayMode: boolean }) {
+  const status = replayMode
+    ? { cls: "border-cyber-purple/60 bg-cyber-purple/10 text-cyber-purple", dot: "bg-cyber-purple", label: "REPLAY MODE" }
+    : demoMode
+    ? { cls: "border-cyber-red/60 bg-cyber-red/10 text-cyber-red animate-flicker", dot: "bg-cyber-red", label: "INCIDENT MODE" }
+    : { cls: "border-cyber-green/40 bg-cyber-green/10 text-cyber-green", dot: "bg-cyber-green", label: "LIVE · MONITORING" };
   return (
     <header className="glass-panel flex flex-col items-start justify-between gap-3 px-4 py-3 md:flex-row md:items-center">
       <div className="flex items-center gap-3">
@@ -104,9 +132,9 @@ function Header({ demoMode }: { demoMode: boolean }) {
       <div className="flex items-center gap-3 text-[10px] uppercase tracking-widest text-muted-foreground">
         <Stat label="Region" value="EU-CENTRAL-1" />
         <Stat label="Tenant" value="acme-corp" />
-        <div className={`flex items-center gap-2 rounded border px-2 py-1 ${demoMode ? "border-cyber-red/60 bg-cyber-red/10 text-cyber-red animate-flicker" : "border-cyber-green/40 bg-cyber-green/10 text-cyber-green"}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${demoMode ? "bg-cyber-red" : "bg-cyber-green"} animate-pulse`} />
-          {demoMode ? "INCIDENT MODE" : "LIVE · MONITORING"}
+        <div className={`flex items-center gap-2 rounded border px-2 py-1 ${status.cls}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${status.dot} animate-pulse`} />
+          {status.label}
         </div>
       </div>
     </header>

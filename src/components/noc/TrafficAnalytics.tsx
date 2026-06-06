@@ -13,23 +13,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { Intrusion, TrafficPoint } from "@/lib/noc/simulator";
-
-const PROTOCOLS = [
-  { name: "HTTPS", value: 48, color: "var(--neon)" },
-  { name: "HTTP", value: 14, color: "var(--cyber-purple)" },
-  { name: "DNS", value: 12, color: "var(--cyber-green)" },
-  { name: "SSH", value: 8, color: "var(--cyber-amber)" },
-  { name: "SMTP", value: 6, color: "#5eead4" },
-  { name: "Other", value: 12, color: "#a78bfa" },
-];
+import type { Intrusion, PortSlice, ProtocolSlice, TrafficPoint } from "@/lib/noc/simulator";
 
 export function TrafficAnalytics({
   history,
   intrusions,
+  protocols,
+  ports,
 }: {
   history: TrafficPoint[];
   intrusions: Intrusion[];
+  protocols: ProtocolSlice[];
+  ports: PortSlice[];
 }) {
   const chartData = useMemo(
     () =>
@@ -57,13 +52,7 @@ export function TrafficAnalytics({
     return [...map.entries()].map(([name, value]) => ({ name, value }));
   }, [intrusions]);
 
-  const topPorts = [
-    { port: "443", hits: 8420 },
-    { port: "80", hits: 5230 },
-    { port: "22", hits: 1810 },
-    { port: "3389", hits: 940 },
-    { port: "53", hits: 612 },
-  ];
+  const topPorts = ports;
 
   return (
     <div className="grid h-full grid-cols-1 gap-3 lg:grid-cols-3">
@@ -119,8 +108,8 @@ export function TrafficAnalytics({
           <div className="h-full flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={PROTOCOLS} dataKey="value" innerRadius={42} outerRadius={70} stroke="none">
-                  {PROTOCOLS.map((p) => (
+                <Pie data={protocols} dataKey="value" innerRadius={42} outerRadius={70} stroke="none" isAnimationActive={false}>
+                  {protocols.map((p) => (
                     <Cell key={p.name} fill={p.color} />
                   ))}
                 </Pie>
@@ -136,13 +125,13 @@ export function TrafficAnalytics({
             </ResponsiveContainer>
           </div>
           <ul className="flex-1 space-y-1 text-xs">
-            {PROTOCOLS.map((p) => (
+            {protocols.map((p) => (
               <li key={p.name} className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-sm" style={{ background: p.color }} />
                   {p.name}
                 </span>
-                <span className="font-mono text-muted-foreground">{p.value}%</span>
+                <span className="font-mono text-muted-foreground">{p.value.toFixed(1)}%</span>
               </li>
             ))}
           </ul>
